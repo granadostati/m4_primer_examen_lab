@@ -1,3 +1,76 @@
+name: poc-runner
+description: >
+  Toma una ficha `pocs/POC-NN/POC-NN.md` y bootstrapea un scaffold ejecutable (branch + scripts + README) reproducible por Claude Code. Ejecuta la POC, registra el log y, si falla, propone diffs a ADR-0001 / DTI §12 / `AGENTS.md`. Activar cuando el usuario invoca `"@poc-runner POC-NN"` sobre una ficha válida.
+allowed-tools:
+  - read
+  - edit
+  - run-tests
+model-tier: sonnet
+fsd-version-min: v0.1
+status: stable
+owner: docente / grupo
 ---
-alwaysApply: true
----
+# Skill: poc-runner (bootstrapea y ejecuta POCs reproducibles)
+
+> **Convención del módulo**: este skill vive en `docs/skills/poc-runner.md`. Para activarlo en Claude Code, copiar a `.claude/skills/poc-runner/SKILL.md` o a `~/.claude/skills/poc-runner/`.
+
+## 1. Cuándo activarlo (triggers)
+- DURANTE: ejecución de una POC time-boxed, desde su ficha hasta el log de resultado.
+- ARRANCA cuando: el usuario invoca `"@poc-runner POC-NN"` o `"@poc-runner bootstrapea POC-NN"`.
+- NO ACTIVAR cuando: la ficha de la POC aún no tiene criterio SMART verificable ni *time-box*.
+
+## 2. Entradas obligatorias (Inputs)
+El usuario MUST proporcionar al menos una de:
+- Ficha de la POC: `pocs/POC-NN/POC-NN.md` (creada con `plantillas/POC_TEMPLATE.md`).
+- Identificador `POC-NN` cuando el repo está accesible y la ficha existe.
+
+La ficha de la POC MUST contener: Hipótesis (1 línea), Alcance, **Criterio SMART verificable por script**, *Time-box* explícito, Señales de abandono, Decisión que se desbloquea si la POC pasa o falla.
+
+## 3. Fuentes de verdad (orden de precedencia)
+1. Ficha `pocs/POC-NN/POC-NN.md`.
+2. NFRs del FSD §10 (umbrales numéricos).
+3. `AGENTS.md` (stack, comandos, restricciones).
+4. ADRs vigentes en `docs/adr/`.
+5. Convenciones del repositorio.
+
+## 4. Procedimiento
+1. **Validar ficha**: verificar que todos los campos obligatorios existen y que el criterio SMART es verificable por script.
+2. **Crear branch**: `poc/POC-NN-<nombre>` desde `release/1.0.1` o según convención.
+3. **Generar scaffold mínimo viable**: estructura de carpetas, dependencias, scripts, `README.md`.
+4. **Ejecutar la POC**: correr los scripts; capturar logs de salida.
+5. **Verificar contra criterio SMART**: el script retorna `pass` o `fail`.
+6. **Registrar resultado**: append a `pocs/POC-NN/log.md`.
+7. **Si `fail`**: proponer diffs a `docs/adr/0001-estilo-arquitectonico.md`, `docs/DTI.md` §12, `AGENTS.md`.
+8. **Cerrar la POC**: marcar la ficha como `concluida: pass` o `concluida: fail`.
+
+## 5. Salida esperada
+- Branch `poc/POC-NN-<nombre>` con el scaffold ejecutable commiteado.
+- `pocs/POC-NN/README.md` con comandos reproducibles por Claude Code.
+- `pocs/POC-NN/log.md` con el resultado registrado.
+- Si `fail`: 3 diffs propuestos en un único commit candidato.
+- Tabla de resultado al final en el PR.
+
+## 6. Verificación (criterios de "bien hecho")
+- Branch `poc/POC-NN-<nombre>` existe y solo tiene commits relativos a la POC.
+- README de la POC tiene comandos copiables sin variables `<...>` sin definir.
+- El criterio SMART se verifica por **script** (no por inspección visual).
+
+## 7. Anti-patrones específicos
+- **POC infinita**: ignorar el *time-box*. El skill debe parar al alcanzarlo y registrar `abandono`.
+- **POC sin criterio de abandono**: el skill rechaza ejecutar.
+- **POC que se vuelve producto**: el código de la POC viaja a `release/*`.
+- **Criterio difuso**: "que sea rápido".
+- **POC no reproducible**: scripts que solo corren en la máquina del autor.
+
+## 8. Mini ejemplo de invocación
+> "@poc-runner POC-01. Hipótesis: `pgvector` resuelve búsqueda semántica con p95 < 200 ms para 10k embeddings. Time-box: 4 horas-persona. Criterio SMART: `pytest tests/poc01_latency.py` retorna 0 y reporta p95 < 200 ms."
+
+## 9. Modos de fallo conocidos
+- La ficha cita un NFR-NNN inexistente → STOP, pedir aclaración.
+- El criterio SMART no es ejecutable (es prosa) → STOP, pedir reformular la ficha.
+- Conflicto entre el resultado de la POC y un ADR `accepted` → STOP, escalar al docente.
+
+## 10. Registro de cambios del Skill
+| Versión | Fecha | Autor | Cambio |
+|---------|-------------|---------|-----------------------------------------|
+| 0.1.0 | 13/05/2026 | docente | versión inicial liberada en S06 |

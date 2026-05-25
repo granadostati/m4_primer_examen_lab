@@ -64,28 +64,28 @@ Detente cuando:
 
 ```mermaid
 C4Context
-    title FTGO Platform - System Context
-    Person(consumer, "Consumidor", "Usa la app móvil")
-    System(ftgo, "FTGO Platform", "Plataforma central")
-    System_Ext(stripe, "Stripe", "Procesa pagos")
-    Rel(consumer, ftgo, "Realiza pedidos usando", "App Móvil")
-    Rel(ftgo, stripe, "Cobra usando", "API")
+title FTGO Platform - System Context
+Person(consumer, "Consumidor", "Usa la app móvil")
+System(ftgo, "FTGO Platform", "Plataforma central")
+System_Ext(stripe, "Stripe", "Procesa pagos")
+Rel(consumer, ftgo, "Realiza pedidos usando", "App Móvil")
+Rel(ftgo, stripe, "Cobra usando", "API")
 ```
 
 #### Nivel 2 — `docs/diagrams/c4_container.mmd`
 
 ```mermaid
 C4Container
-    title FTGO Platform - Container Diagram
-    Person(consumer, "Consumidor", "Usuario de la aplicación")
-    System_Boundary(ftgo, "FTGO Platform") {
-        Container(api_gw, "API Gateway", "Spring Cloud Gateway", "Enruta peticiones")
-        Container(order_svc, "Order Service", "Java / Spring Boot", "Toma pedidos")
-        ContainerDb(order_db, "Order DB", "PostgreSQL", "Almacena pedidos")
-    }
-    Rel(consumer, api_gw, "Hace peticiones", "JSON/HTTPS")
-    Rel(api_gw, order_svc, "Enruta a", "REST/HTTPS")
-    Rel(order_svc, order_db, "Lee/Escribe", "JDBC")
+title FTGO Platform - Container Diagram
+Person(consumer, "Consumidor", "Usuario de la aplicación")
+System_Boundary(ftgo, "FTGO Platform") {
+    Container(api_gw, "API Gateway", "Spring Cloud Gateway", "Enruta peticiones")
+    Container(order_svc, "Order Service", "Java / Spring Boot", "Toma pedidos")
+    ContainerDb(order_db, "Order DB", "PostgreSQL", "Almacena pedidos")
+}
+Rel(consumer, api_gw, "Hace peticiones", "JSON/HTTPS")
+Rel(api_gw, order_svc, "Enruta a", "REST/HTTPS")
+Rel(order_svc, order_db, "Lee/Escribe", "JDBC")
 ```
 
 ---

@@ -1,3 +1,63 @@
 ---
-alwaysApply: true
+name: prd-architect
+description: >
+  Autor y validador del Product Requirements Document (PRD) ligero para FTGO. 
+  Activar cuando el usuario invoca "@prd_arquitect.mdc" o pide generar/editar el PRD. 
+  Consume el Brief (context_brief.md) y produce docs/PRD.md asegurando la trazabilidad 
+  de NFRs y capacidades de negocio sin alucinaciones de dominio.
+allowed-tools:
+  - read
+  - edit
+model-tier: sonnet
+fsd-version-min: v0.1
+status: stable
+owner: Lizbeth Tatiana Granados
 ---
+# Skill: prd-architect (Generador y Validador de PRD Ligero)
+
+> **Convención del módulo**: Este skill vive en `.cursor/rules/prd_arquitect.mdc` y orquesta la ejecución del prompt-contrato `prompts_mejorados/prd_mejorado.md`.
+
+## 1. Cuándo activarlo (triggers)
+- DURANTE: creación, edición o validación del documento `docs/PRD.md`.
+- ARRANCA cuando: el usuario invoca `"@prd_arquitect.mdc"` o pide "genera el PRD para FTGO".
+- NO ACTIVAR cuando: el usuario pide generar diagramas C4 o código fuente.
+
+## 2. Entradas obligatorias (Inputs)
+El usuario MUST proporcionar:
+- El documento fuente principal: `docs/context_brief.md`.
+- El prompt-contrato a ejecutar: `prompts_mejorados/prd_mejorado.md`.
+
+## 3. Fuentes de verdad (orden de precedencia)
+1. El Brief del caso FTGO (`docs/context_brief.md`).
+2. El prompt-contrato `prd_mejorado.md` (y sus Invariantes).
+3. El libro *Microservices Patterns* (Caps 1 y 2).
+
+## 4. Procedimiento
+1. **Verificar** que el `context_brief.md` existe y está completo.
+2. **Cargar** las reglas estructuradas en `prompts_mejorados/prd_mejorado.md`.
+3. **Generar** el contenido de `docs/PRD.md` mapeando estrictamente las 7 capacidades y los stakeholders del Brief.
+4. **Validar** internamente que cada NFR incluye su métrica y la cita `[Brief §A.4]`.
+
+## 5. Salida esperada
+- El archivo `docs/PRD.md` completo y formateado en Markdown.
+- Confirmación en el chat indicando que el PRD fue generado cumpliendo los requerimientos cuantitativos (7 capacidades, ≥ 5 NFRs).
+
+## 6. Verificación (criterios de "bien hecho")
+- Cero stakeholders o capacidades inventadas (no existe el equipo de Marketing, por ejemplo).
+- El alcance de Strangler Fig está explícitamente documentado en el PRD.
+
+## 7. Anti-patrones específicos
+- **UI-Centrism**: Mezclar reglas de negocio con descripciones visuales de interfaces en el PRD.
+- **Infrastructure Premature Solution**: Definir bases de datos (PostgreSQL) o brokers (Kafka) en el PRD, rompiendo la abstracción del producto.
+
+## 8. Mini ejemplo de invocación
+> "@prd_arquitect.mdc ejecuta el contrato @prd_mejorado.md usando @context_brief.md y genérame el archivo PRD.md"
+
+## 9. Modos de fallo conocidos
+- Falta el documento brief de origen -> STOP, pedir `E_MISSING_BRIEF`.
+- Alucinación de dominio detectada -> STOP, aplicar `E_INVENTED_DOMAIN` y regenerar.
+
+## 10. Registro de cambios del Skill
+| Versión | Fecha | Autor | Cambio |
+|---------|-------------|---------|-----------------------------------------|
+| 0.1.0 | 24/05/2026 | Lizbeth Granados | versión inicial para generación de PRD |

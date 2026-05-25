@@ -1,21 +1,27 @@
 C4Context
-title FTGO Platform - System Context
+title FTGO Platform - System Context (Nivel 1)
 
+%% Actores del Sistema
 Person(consumer, "Consumidor", "Ordena comida y consulta tracking")
 Person(restaurant, "Restaurante", "Gestiona tickets de cocina")
 Person(courier, "Courier", "Acepta y ejecuta entregas")
 Person(backoffice, "Empleado FTGO", "Soporte operaciones y reportes")
 
+%% Sistema Central (Caja Negra)
 System(ftgo, "FTGO Platform", "Marketplace de delivery de comida")
 
+%% Sistemas Externos
 System_Ext(stripe, "Stripe", "Pasarela de pagos PCI-DSS")
-System_Ext(maps, "Google Maps", "Rutas y geolocalizacion")
-System_Ext(notify, "SendGrid/Twilio", "Email SMS y push")
+System_Ext(maps, "Google Maps", "Rutas y geolocalización")
+System_Ext(notify, "SendGrid/Twilio", "Email, SMS y push")
 
-Rel(consumer, ftgo, "Realiza pedidos y consulta estado", "HTTPS movil/web")
-Rel(restaurant, ftgo, "Acepta o rechaza tickets", "HTTPS dashboard")
-Rel(courier, ftgo, "Gestiona asignaciones de entrega", "HTTPS app courier")
-Rel(backoffice, ftgo, "Opera incidencias y reportes", "HTTPS back office")
-Rel(ftgo, stripe, "Procesa cobros y reintentos", "HTTPS REST JSON")
-Rel(ftgo, maps, "Obtiene rutas optimizadas", "HTTPS REST JSON")
-Rel(ftgo, notify, "Envia confirmaciones y alertas", "HTTPS REST API")
+%% Relaciones: Actores -> Sistema
+Rel(consumer, ftgo, "Realiza pedidos y consulta estado usando", "App Móvil / Web")
+Rel(restaurant, ftgo, "Acepta o rechaza tickets usando", "Web Dashboard")
+Rel(courier, ftgo, "Gestiona asignaciones de entrega usando", "App Courier")
+Rel(backoffice, ftgo, "Opera incidencias y reportes usando", "Web Admin")
+
+%% Relaciones: Sistema -> Sistemas Externos
+Rel(ftgo, stripe, "Procesa cobros y reintentos usando", "API")
+Rel(ftgo, maps, "Obtiene rutas optimizadas usando", "API")
+Rel(ftgo, notify, "Envía confirmaciones y alertas usando", "API")

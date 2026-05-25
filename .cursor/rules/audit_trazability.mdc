@@ -1,3 +1,59 @@
 ---
-alwaysApply: true
+name: audit-trazability
+description: >
+  Auditor estricto de trazabilidad arquitectónica AI-SDLC. Activar cuando el 
+  usuario invoca "@audit_trazability.mdc" o pide validar la coherencia entre 
+  documentos (Brief -> PRD -> FSD -> ADR -> C4). Rechaza dominios inventados.
+allowed-tools:
+  - read
+model-tier: sonnet
+fsd-version-min: v0.1
+status: stable
+owner: Lizbeth Tatiana Granados
 ---
+# Skill: audit-trazability (Auditor de Trazabilidad y Anti-Alucinaciones)
+
+> **Convención del módulo**: Este skill vive en `.cursor/rules/audit_trazability.mdc` y asegura que el agente de IA cumpla la regla de oro del módulo: "Cero dominios inventados fuera de FTGO".
+
+## 1. Cuándo activarlo (triggers)
+- DURANTE: fase de revisión de los artefactos generados (FSD, ADRs, Diagramas C4).
+- ARRANCA cuando: el usuario invoca `"@audit_trazability.mdc valida el repositorio"` o tras la generación de un documento clave.
+
+## 2. Entradas obligatorias (Inputs)
+El usuario MUST proporcionar o tener en el contexto:
+- El documento a auditar (ej. `docs/FSD.md` o `docs/adr/0001-*.md`).
+- El `docs/prompt_mapping.md` como mapa de la verdad de los contratos.
+
+## 3. Fuentes de verdad (orden de precedencia)
+1. `docs/context_brief.md` (Brief Anexo A).
+2. `docs/PRD.md` (Generado).
+3. Matriz de trazabilidad en `docs/prompt_mapping.md`.
+
+## 4. Procedimiento
+1. **Escanear** el documento bajo prueba buscando actores, capacidades o servicios.
+2. **Cruzar** cada elemento hallado contra el PRD y el Brief Anexo A.
+3. **Verificar** que todas las decisiones o casos de uso incluyen una cita de origen (ej. `[Brief §A.4]`, `[US-01]`, `[ADR-0001]`).
+4. **Emitir veredicto**: Si se detecta un componente inventado (ej. "Taller mecánico de vehículos"), emitir error.
+
+## 5. Salida esperada
+- Un reporte en el chat listando los hallazgos de trazabilidad.
+- Veredicto claro: `PASSED` (Trazabilidad intacta) o `FAILED` (Brecha de trazabilidad detectada).
+
+## 6. Verificación (criterios de "bien hecho")
+- El auditor nunca modifica los archivos directamente, solo lee y reporta.
+- El auditor señala la línea exacta donde falta la cita cruzada o donde hay una infracción de dominio.
+
+## 7. Anti-patrones específicos
+- **Dominio Inventado (Hallucination)**: Permitir que un diagrama C4 o un FSD introduzcan actores, entidades o requerimientos que no existen en las fuentes canónicas.
+- **Trazabilidad Rota**: Permitir un ADR que no referencie los NFRs del PRD.
+
+## 8. Mini ejemplo de invocación
+> "@audit_trazability.mdc audita los archivos docs/FSD.md y docs/PRD.md asegurando que no haya brechas de trazabilidad."
+
+## 9. Modos de fallo conocidos
+- La matriz de `prompt_mapping.md` no está actualizada -> Alertar al usuario para que actualice la matriz antes de la auditoría.
+
+## 10. Registro de cambios del Skill
+| Versión | Fecha | Autor | Cambio |
+|---------|-------------|---------|-----------------------------------------|
+| 0.1.0 | 24/05/2026 | Lizbeth Granados | versión inicial para auditoría AI-SDLC |

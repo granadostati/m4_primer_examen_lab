@@ -25,6 +25,11 @@ La arquitectura documental sigue una estructura jerárquica lista para ser consu
 │   ├── FSD.md               # Especificación funcional ligera (LFSD)
 │   ├── PRD.md               # Documento de requisitos del producto
 │   └── prompt_mapping.md    # Índice de trazabilidad de prompts
+├── prompts_base/       # Prompts base (prompts semilla Anexo B)
+│   ├── adr_base.md
+│   ├── c4_base.md
+│   ├── fsd_base.md
+│   └── prd_base.md
 ├── prompts_mejorados/       # Prompts-contrato (rúbrica D4)
 │   ├── adr_mejorado.md
 │   ├── c4_mejorado.md
@@ -54,31 +59,31 @@ Ejecuta el prompt-contrato @prompts_mejorados/fsd_mejorado.md. Lee @docs/PRD.md 
 ### Generar ADR 0001 (estilo arquitectónico)
 
 ```text
-Ejecuta @prompts_mejorados/adr_mejorado.md. Lee @docs/PRD.md, @docs/FSD.md y @docs/context_brief.md. Redacta @docs/adr/0001-estilo-arquitectonico.md sobre migración Strangler Fig (monolito → microservicios).
+Ejecuta el prompt-contrato @prompts_mejorados/adr_mejorado.md. Lee @docs/PRD.md, @docs/FSD.md y @docs/context_brief.md. Redacta @docs/adr/0001-estilo-arquitectonico.md sobre migración Strangler Fig (monolito → microservicios).
 ```
 
 ### Generar ADR 0002 (estrategia de datos / IPC)
 
 ```text
-Ejecuta @prompts_mejorados/adr_mejorado.md. Lee @docs/PRD.md, @docs/FSD.md y @docs/context_brief.md. Redacta @docs/adr/0002-estrategia-datos.md (REST síncrono vs mensajería asíncrona). Mínimo 3 alternativas y consecuencias negativas.
+Ejecuta el prompt-contrato @prompts_mejorados/adr_mejorado.md. Lee @docs/PRD.md, @docs/FSD.md y @docs/context_brief.md. Redacta @docs/adr/0002-estrategia-datos.md (REST síncrono vs mensajería asíncrona). Mínimo 3 alternativas y consecuencias negativas.
 ```
 
 ### Generar diagramas C4 (nivel 1 y 2)
 
 ```text
-@.cursor/rules/c4_model.mdc Genera C4 nivel 1 y 2 para FTGO. Lee @docs/PRD.md y @docs/FSD.md (UC críticos UC-01, UC-04, UC-05). Revisa @docs/adr/. Guarda en @docs/diagrams/c4_context.mmd y @docs/diagrams/c4_container.mmd. Protocolo en el 4.º parámetro de cada Rel() en nivel 2.
+Ejecuta el prompt-contrato @prompts_mejorados/c4_mejorado.md (o usa la regla @.cursor/rules/c4_model.mdc). Lee @docs/PRD.md, @docs/FSD.md y @docs/adr/. Genera @docs/diagrams/c4_context.mmd y @docs/diagrams/c4_container.mmd.
 ```
 
 ---
 
 ## 3. Métricas declaradas (evaluación de prompts D4)
 
-Se mejoraron los 4 prompts semilla del examen (TODOs, sección de verificación, changelog y métricas).
+Se mejoraron los 4 prompts de referencia (TODOs, sección de verificación, changelog y métricas).
 
 | Artefacto | Objetivo de la métrica | Evidencia tras 3 corridas | Conclusión antes/después |
 |-----------|------------------------|---------------------------|---------------------------|
 | **PRD** | 100 % completitud de NFRs y 0 % alucinaciones de dominio | ≥ 5 NFRs con métrica y `[Brief §A.4]` | El prompt semilla alucinaba roles; el mejorado fija stakeholders y 7 capacidades del Anexo A |
-| **FSD** | 100 % de UCs con Given/When/Then | 5 UCs exactos con BDD | El semilla truncaba o improvisaba UCs; el mejorado fuerza plantilla y regla de granularidad |
+| **FSD** | 100 % de UCs con Given/When/Then | 5 UCs exactos con BDD | El semilla truncaba o improvisaba UCs; el mejorado fija plantilla y regla de granularidad |
 | **ADRs** | ≥ 3 alternativas y consecuencias negativas explícitas | Monolito / Big-Bang / Strangler (y REST/Kafka/híbrido) con trade-offs | El semilla omitía costos; el mejorado exige honestidad arquitectónica |
 | **C4** | 100 % de `Rel()` nivel 2 con protocolo/tecnología | Flechas con `HTTPS REST JSON`, `JDBC PostgreSQL 16`, `async Apache Kafka 3.x` | El semilla mezclaba niveles y omitía el 4.º parámetro; el mejorado separa bloques L1/L2 |
 
@@ -93,6 +98,7 @@ Se mejoraron los 4 prompts semilla del examen (TODOs, sección de verificación,
 - [x] **Diagramas C4** (`docs/diagrams/`): nivel 1 y 2 en Mermaid; nivel 2 con protocolo en todas las relaciones
 - [x] **Prompts mejorados** (`prompts_mejorados/`): 4 prompts con requisitos D4 (TODOs, verificación, changelog, comandos en README, métricas)
 - [x] **Trazabilidad:** dominio FTGO sin inventar; citas al brief y a Richardson en PRD/FSD/ADR
+- [x] **Gobierno de Prompts:** centralizado y auditado en [docs/prompt_mapping.md](docs/prompt_mapping.md)
 
 ---
 
