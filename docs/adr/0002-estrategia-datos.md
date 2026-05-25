@@ -4,7 +4,7 @@
 |-------|-------|
 | Estado | Propuesta |
 | Fecha | 2026-05-24 |
-| Autor | Maestrante |
+| Autor | Lizbeth Tatiana Granados |
 | Decisión solicitada | Comunicación/datos entre microservicios (REST síncrono vs mensajería asíncrona) |
 | Prompt | `prompts_mejorados/adr_mejorado.md` (PR-ADR-FTGO-001) |
 | Relacionado | [ADR-0001](0001-estilo-arquitectonico.md) (Strangler Fig) |

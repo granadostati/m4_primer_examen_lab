@@ -1,114 +1,71 @@
-Metadatos
-Campo Valor
-ID PR-C4-FTGO-001
-Artefacto destino 2 archivos .mmd (C4 nivel 1 y nivel 2)
-Modelo recomendado Sonnet / Opus
-Temperatura 0.2
-Versión v0.1-seed
-Role
-Eres un arquitecto de software experto en el modelo C4 de Simon Brown y en la sintaxis Mermaid para
-C4Context y C4Container. Conoces el caso FTGO del libro de Richardson y has documentado al menos 10
-sistemas usando C4.
-Task
-Produce 2 diagramas Mermaid del caso FTGO:
-1. c4_context.mmd — diagrama de contexto (nivel 1): FTGO como un solo sistema + personas + sistemas
-externos.
-2. c4_container.mmd — diagrama de contenedores (nivel 2): los principales contenedores
-(microservicios, BDs, broker) de FTGO con sus tecnologías y protocolos.
-Context
-• Documentos fuente:
-o docs/PRD.md (stakeholders + capacidades + NFRs).
-o docs/adr/0001-*.md y docs/adr/0002-*.md (decisiones arquitectónicas que condicionan los
-containers).
-o el brief del Anexo A (sistemas externos, stakeholders).
-• TODO 1 (Context — sistema y stakeholders del brief): enumera explícitamente el sistema principal y
-todas las personas/sistemas externos que deben aparecer en el diagrama de contexto. <!-- TODO:
-completar la lista, ej.
-o Person: Consumidor, Restaurante, Courier, Empleado FTGO (back office).
-o System: FTGO Platform (el sistema bajo diseño).
-o System_Ext: Stripe (pasarela de pago), Google Maps (geocoding + rutas), SendGrid/Twilio
-(notificaciones email/SMS), Sistema Legacy Monolito (durante la migración Strangler Fig). Sin
-esta lista el diagrama omite externos clave del brief. -->
-Reasoning
+## 0. Metadatos del prompt
+| Campo | Valor |
+|-------|-------|
+| ID del prompt | PR-C4-FTGO-001 |
+| Título | Generador de Diagramas C4 para FTGO |
+| Artefacto origen | FSD y ADRs |
+| ID origen | FTGO-FSD-v0.2, ADR-0001, ADR-0002 |
+| Tipo de prompt | generación |
+| Modelo recomendado | Sonnet / Opus |
+| Artefacto destino | Diagramas Mermaid (`*.mmd`) |
+| Temperatura | 0.2 |
+| Versión | v0.2-mejorado |
+| Autor | Lizbeth Tatiana Granados |
+| Estado | Aprobado |
+
+## 1. Anatomía del prompt
+
+### 1.1 Role
+Eres un arquitecto de software experto en el modelo C4 de Simon Brown y en la sintaxis Mermaid para `C4Context` y `C4Container`. Conoces el caso FTGO del libro de Richardson y has documentado decenas de sistemas usando C4.
+
+### 1.2 Task
+A partir del PRD, FSD y los ADRs de FTGO generados previamente, produce 2 diagramas Mermaid:
+1. `c4_context.mmd` — diagrama de contexto (nivel 1).
+2. `c4_container.mmd` — diagrama de contenedores (nivel 2).
+
+### 1.3 Context
+* Documentos fuente: 
+  * `docs/PRD.md` (stakeholders, capacidades, NFRs).
+  * `docs/FSD.md` (Casos de uso e interacciones).
+  * `docs/adr/0001-estilo-arquitectonico.md` y `docs/adr/0002-estrategia-datos.md`.
+* **Sistema y stakeholders del brief (TODO 1):** 
+  * **System:** `FTGO Platform` (el sistema bajo diseño).
+  * **Person:** Consumidor (ordena), Restaurante (prepara), Courier (entrega), Empleado FTGO (back office).
+  * **System_Ext:** Stripe (pasarela de pago), Google Maps (rutas), SendGrid/Twilio (notificaciones email/SMS).
+
+### 1.4 Reasoning
 Sigue estos pasos en orden:
-1. Nivel 1 (Context): dibuja FTGO como un único System rodeado de Person y System_Ext. Cada relación
-con un protocolo y un propósito (ej. "usa la app móvil para ordenar comida").
-2. Nivel 2 (Container): dentro del System_Boundary de FTGO, dibuja los contenedores que se derivan del
-PRD y los ADRs (ej. Consumer Service, Order Service, Kitchen Service, Delivery Service, Billing Service,
-Notification Service, Mobile App, Web Admin, Order DB, Kafka Broker, etc.).
-3. TODO 2 (Reasoning — criterio nivel 1 vs nivel 2): define aquí la regla para decidir qué pertenece al
-nivel 1 (Context) y qué al nivel 2 (Container).
-4. En el Nivel 2, cada relación entre contenedores debe declarar tecnología + protocolo (ej.
-<<JSON/HTTPS>> o <<async Kafka>>).
-5. Verifica que el Nivel 2 sea coherente con los ADRs (si elegiste async, el broker aparece; si elegiste DBper-service, hay N BDs separadas).
-Stop condition
+1. Nivel 1 (Context): Dibuja a FTGO como un único `System` rodeado de los `Person` y `System_Ext`. Describe cada relación con un propósito (ej. "usa la app móvil").
+2. **Criterio Nivel 1 vs Nivel 2 (TODO 2):** El Nivel 1 trata a FTGO como una caja negra (sin detalles internos). El Nivel 2 "abre la caja" de FTGO para mostrar exclusivamente los contenedores internos (microservicios, BDs por servicio, y brokers de eventos como Kafka/RabbitMQ) justificados por los ADRs y el FSD.
+3. En el Nivel 2, cruza la información de los ADRs y FSD para modelar los microservicios exactos (ej. Order Service, Kitchen Service, API Gateway). 
+4. Asegura que el Nivel 2 tenga al menos 5 contenedores.
+5. **Regla de ORO para Nivel 2:** Toda relación `Rel()` DEBE incluir obligatoriamente el protocolo y la tecnología de integración (ej. `JSON/HTTPS`, `gRPC`, `async Kafka`, `JDBC`).
+
+### 1.5 Stop condition
 Detente cuando:
-• Existen los 2 archivos Mermaid completos.
-• Nivel 1: ≥ 1 Person, ≥ 2 System_Ext, 1 System (FTGO).
-• Nivel 2: ≥ 5 contenedores, todas las relaciones con tecnología/protocolo.
-• TODO 3 (Stop condition — sintaxis válida): agrega aquí un criterio para garantizar sintaxis Mermaid
-válida.
-No continues produciendo contenido más allá de estas condiciones.
-Output
-Formato: dos bloques de código Mermaid (uno por diagrama), cada uno destinado a un archivo .mmd
-separado.
+* Hayan sido generados los bloques Mermaid para Nivel 1 y Nivel 2.
+* Nivel 1 tenga ≥ 1 Person, ≥ 2 System_Ext, 1 System (FTGO).
+* Nivel 2 tenga ≥ 5 contenedores y todas las flechas especifiquen protocolo.
+* **Criterio de sintaxis Mermaid (TODO 3):** No existan componentes/clases dentro de los contenedores (no usar C4Component) y el documento cierre validando que ningún bloque Mermaid quedó truncado.
+
+### 1.6 Output
+**Formato:** dos archivos o dos fences `mermaid` independientes (nunca mezclar `C4Context` y `C4Container` en el mismo bloque).
+#### Nivel 1 — `docs/diagrams/c4_context.mmd`
 ```mermaid
 C4Context
-    title FTGO - Diagrama de contexto (nivel 1)
-    Person(consumer, "Consumidor", "Ordena comida")
-    %% ... resto de actores y sistema ...
-```
-
-```mermaid
-C4Container
-    title FTGO - Diagrama de contenedores (nivel 2)
-    System_Boundary(ftgo, "FTGO Platform") {
-        Container(order_service, "Order Service", "Java/Spring Boot", "Order Taking + Order Fulfillment")
-        ContainerDb(order_db, "Order DB", "PostgreSQL", "Datos de pedidos")
-        %% ... resto de contenedores ...
-    }
-    %% ... relaciones con tecnología y protocolo ...
-```
-TODO 4 (Output — sintaxis Mermaid C4 detallada): especifica aquí los elementos sintácticos exactos de
-Mermaid C4 que se deben usar y un fragmento de referencia más extenso. <!-- TODO: agregar referencia
-sintáctica. Ejemplo:
-
-```mermaid
-C4Container
-    title FTGO - Diagrama de contenedores (nivel 2)
-    Person(consumer, "Consumidor", "Usuario móvil")
-    Person(restaurant, "Restaurante", "Operador de cocina")
-    System_Ext(stripe, "Stripe", "Pasarela de pago")
-    
-    System_Boundary(ftgo, "FTGO Platform") {
-        Container(mobile_app, "Mobile App", "React Native", "App del consumidor")
-        Container(order_svc, "Order Service", "Java 17/Spring Boot", "Toma de pedidos")
-        ContainerDb(order_db, "Order DB", "PostgreSQL 15", "Pedidos y items")
-        ContainerQueue(kafka, "Event Broker", "Apache Kafka", "Bus de eventos")
-    }
-    
-    Rel(consumer, mobile_app, "Usa", "iOS/Android")
-    Rel(mobile_app, order_svc, "Crea pedidos", "JSON/HTTPS, REST")
-    Rel(order_svc, order_db, "Lee/Escribe", "JDBC")
-    Rel(order_svc, kafka, "Publica OrderCreated", "Kafka protocol")
-    Rel(order_svc, stripe, "Cobra", "JSON/HTTPS")
-```
-Sin un fragmento de referencia los maestrantes producen sintaxis inválida que no renderiza. -->
-Invariants
-• Ambos archivos deben ser sintaxis Mermaid C4 válida (C4Context, C4Container).
-• Nivel 1 debe tener ≥ 1 Person y ≥ 2 System_Ext.
-• Nivel 2 debe tener ≥ 5 contenedores.
-• Cada relación de Nivel 2 debe declarar tecnología y protocolo.
-Failure modes
-• E_MISSING_INPUTS: faltan PRD/ADRs → abortar.
-• E_INVALID_MERMAID: la sintaxis no renderiza → reintentar.
-• E_LEVEL_MIXED: el Nivel 1 contiene detalles internos de FTGO → reintentar.
-• E_NO_TECH_PROTOCOL: hay relaciones sin tecnología/protocolo → reintentar.
-Huecos TODO del prompt C4
-# Ubicación Qué falta
-1 Context Lista concreta de personas y sistemas externos del brief
-2 Reasoning Regla para decidir Nivel 1 vs Nivel 2
-3 Stop condition Criterio de sintaxis Mermaid válida
-4 Output Fragmento sintáctico de referencia más completo
-Para considerarlo "mejorado": rellena ≥ 2 huecos + agrega 1 sección nueva + Changelog + comando en
-README + métrica con 3 corridas. Guarda en prompts_mejorados/c4_mejorado.md.
+title FTGO Platform - System Context
+Person(consumer, "Consumidor", "Ordena comida vía app")
+Person(restaurant, "Restaurante", "Gestiona tickets en cocina")
+Person(courier, "Courier", "Entrega pedidos")
+Person(backoffice, "Empleado FTGO", "Soporte y operaciones")
+System(ftgo, "FTGO Platform", "Marketplace de delivery de comida")
+System_Ext(stripe, "Stripe", "Pasarela de pagos")
+System_Ext(maps, "Google Maps", "Rutas y geolocalización")
+System_Ext(notify, "SendGrid/Twilio", "Email, SMS y push")
+Rel(consumer, ftgo, "Realiza pedidos y consulta tracking", "App móvil/web HTTPS")
+Rel(restaurant, ftgo, "Acepta o rechaza tickets", "Dashboard HTTPS")
+Rel(courier, ftgo, "Acepta asignaciones de entrega", "App courier HTTPS")
+Rel(backoffice, ftgo, "Opera y genera reportes", "Back office HTTPS")
+Rel(ftgo, stripe, "Procesa cobros", "REST/HTTPS JSON")
+Rel(ftgo, maps, "Obtiene rutas", "REST/HTTPS JSON")
+Rel(ftgo, notify, "Envía notificaciones", "REST/HTTPS API")

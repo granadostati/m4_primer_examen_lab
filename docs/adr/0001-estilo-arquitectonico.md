@@ -4,7 +4,7 @@
 |-------|-------|
 | Estado | Propuesta |
 | Fecha | 2026-05-24 |
-| Autor | Maestrante |
+| Autor | Lizbeth Tatiana Granados |
 | Decisión solicitada | Estilo arquitectónico (monolito → microservicios vía Strangler Fig) |
 | Prompt | `prompts_mejorados/adr_mejorado.md` (PR-ADR-FTGO-001) |
 

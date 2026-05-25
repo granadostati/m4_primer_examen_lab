@@ -1,0 +1,21 @@
+C4Context
+title FTGO Platform - System Context
+
+Person(consumer, "Consumidor", "Ordena comida y consulta tracking")
+Person(restaurant, "Restaurante", "Gestiona tickets de cocina")
+Person(courier, "Courier", "Acepta y ejecuta entregas")
+Person(backoffice, "Empleado FTGO", "Soporte operaciones y reportes")
+
+System(ftgo, "FTGO Platform", "Marketplace de delivery de comida")
+
+System_Ext(stripe, "Stripe", "Pasarela de pagos PCI-DSS")
+System_Ext(maps, "Google Maps", "Rutas y geolocalizacion")
+System_Ext(notify, "SendGrid/Twilio", "Email SMS y push")
+
+Rel(consumer, ftgo, "Realiza pedidos y consulta estado", "HTTPS movil/web")
+Rel(restaurant, ftgo, "Acepta o rechaza tickets", "HTTPS dashboard")
+Rel(courier, ftgo, "Gestiona asignaciones de entrega", "HTTPS app courier")
+Rel(backoffice, ftgo, "Opera incidencias y reportes", "HTTPS back office")
+Rel(ftgo, stripe, "Procesa cobros y reintentos", "HTTPS REST JSON")
+Rel(ftgo, maps, "Obtiene rutas optimizadas", "HTTPS REST JSON")
+Rel(ftgo, notify, "Envia confirmaciones y alertas", "HTTPS REST API")

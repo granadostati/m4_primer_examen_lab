@@ -19,7 +19,7 @@ FTGO es una plataforma de delivery que conecta consumidores con restaurantes ofr
 
 La dirección de FTGO decidió migrar a microservicios para sostener el crecimiento. El equipo de arquitectura debe documentar la nueva arquitectura objetivo con suficiente claridad para que los equipos de desarrollo puedan comenzar la migración incremental (Strangler Fig).
 
-**Tu rol como maestrante:** actuar como el arquitecto que produce los documentos iniciales de la nueva arquitectura (PRD + FSD + ADRs + diagramas C4) usando el caso FTGO como base. No estás construyendo el sistema desde cero; estás documentando la arquitectura objetivo para migrar.
+**Rol:** actuar como el arquitecto que produce los documentos iniciales de la nueva arquitectura (PRD + FSD + ADRs + diagramas C4) usando el caso FTGO como base. No estás construyendo el sistema desde cero; estás documentando la arquitectura objetivo para migrar.
 
 ---
 
